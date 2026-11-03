@@ -1,0 +1,62 @@
+# Salamander Identification System Configuration
+
+# Image Preprocessing
+preprocessing:
+  # Blur detection threshold (Laplacian variance). Lower = stricter.
+  # Recommended: 100–150 for typical phone photos. Adjust after manual review.
+  blur_threshold: 120
+  
+  # Brightness thresholds (0–255 scale)
+  min_brightness: 40        # Reject very dark images
+  max_brightness: 220       # Reject overexposed images
+  
+  # Contrast threshold (std dev of pixel values)
+  min_contrast: 30          # Reject flat/low-contrast images
+  
+  # Image preprocessing
+  output_size: 224          # ResNet18 input size (224×224)
+  normalize_mean: [0.485, 0.456, 0.406]  # ImageNet normalization
+  normalize_std: [0.229, 0.224, 0.225]
+
+# Feature Extraction
+feature_extraction:
+  model: "resnet18"
+  pretrained: true
+  device: "cpu"             # "cpu" or "cuda" if GPU available
+  embedding_dim: 512        # ResNet18 layer4 output
+
+# Similarity Matching
+matching:
+  # Similarity score thresholds (cosine distance)
+  high_confidence_threshold: 0.85      # Confident match
+  moderate_confidence_threshold: 0.75  # Needs biologist review
+  
+  # Number of top candidates to return
+  top_k: 5
+  
+  # Return only these many for "review_recommended" cases
+  review_top_k: 3
+
+# Evaluation
+evaluation:
+  # Train/val/test split sizes (number of unique IDs)
+  train_ids: 550
+  val_ids: 25
+  test_ids: 50
+  
+  # Random seed for reproducibility
+  random_seed: 42
+
+# File paths (relative to repository root)
+paths:
+  raw_images: "data/raw"
+  processed_images: "data/processed"
+  embeddings: "data/embeddings"
+  embeddings_metadata: "data/embeddings/metadata.csv"
+  splits_dir: "data/splits"
+  results_dir: "results"
+
+# Logging
+logging:
+  level: "INFO"
+  log_file: "results/system.log"
